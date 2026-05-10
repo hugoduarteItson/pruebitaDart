@@ -18,11 +18,18 @@ class FlutterLoginApp extends StatelessWidget {
         colorSchemeSeed: const Color(0xFF6366F1),
         useMaterial3: true,
       ),
-      home: const LoginScreen(),
+      initialRoute: '/login',
+      routes: {
+        '/login': (context) => const LoginScreen(),
+        '/dashboard': (context) => const DashboardScreen(),
+      },
     );
   }
 }
 
+/* ═══════════════════════════════════════
+   LOGIN
+   ═══════════════════════════════════════ */
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -34,6 +41,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _usernameController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
+  String? _error;
 
   @override
   void dispose() {
@@ -43,9 +51,14 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   void _handleLogin() {
-    // Por ahora solo log a consola
-    debugPrint('Usuario: ${_usernameController.text}');
-    debugPrint('Contraseña: ${_passwordController.text}');
+    final user = _usernameController.text.trim();
+    final pass = _passwordController.text.trim();
+
+    if (user == 'admin' && pass == 'admin') {
+      Navigator.pushReplacementNamed(context, '/dashboard');
+    } else {
+      setState(() => _error = 'Usuario o contraseña incorrectos');
+    }
   }
 
   @override
@@ -59,19 +72,13 @@ class _LoginScreenState extends State<LoginScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                // Logo / Brand
                 _buildHeader(),
                 const SizedBox(height: 32),
-                // Card
                 _buildLoginCard(),
-                // Footer
                 const SizedBox(height: 24),
                 Text(
                   '© ${DateTime.now().year} Flutter Login. Todos los derechos reservados.',
-                  style: TextStyle(
-                    color: Colors.grey.shade600,
-                    fontSize: 11,
-                  ),
+                  style: TextStyle(color: Colors.grey.shade600, fontSize: 11),
                 ),
               ],
             ),
@@ -102,28 +109,17 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
             ],
           ),
-          child: const Icon(
-            Icons.lock_outlined,
-            color: Colors.white,
-            size: 28,
-          ),
+          child: const Icon(Icons.lock_outlined, color: Colors.white, size: 28),
         ),
         const SizedBox(height: 16),
         const Text(
           'Bienvenido',
-          style: TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-          ),
+          style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white),
         ),
         const SizedBox(height: 4),
         Text(
           'Inicia sesión para continuar',
-          style: TextStyle(
-            fontSize: 13,
-            color: Colors.grey.shade400,
-          ),
+          style: TextStyle(fontSize: 13, color: Colors.grey.shade400),
         ),
       ],
     );
@@ -137,16 +133,34 @@ class _LoginScreenState extends State<LoginScreen> {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: const Color(0xFF1F2937)),
         boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.3),
-            blurRadius: 24,
-            offset: const Offset(0, 8),
-          ),
+          BoxShadow(color: Colors.black.withOpacity(0.3), blurRadius: 24, offset: const Offset(0, 8)),
         ],
       ),
       child: Column(
         children: [
-          // Usuario
+          if (_error != null)
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.only(bottom: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: const Color(0xFF7F1D1D),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: const Color(0xFF991B1B)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.error_outline, color: Colors.redAccent, size: 18),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      _error!,
+                      style: const TextStyle(color: Colors.redAccent, fontSize: 13),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           _buildTextField(
             label: 'Usuario',
             controller: _usernameController,
@@ -156,7 +170,6 @@ class _LoginScreenState extends State<LoginScreen> {
             autoFocus: true,
           ),
           const SizedBox(height: 20),
-          // Contraseña
           _buildTextField(
             label: 'Contraseña',
             controller: _passwordController,
@@ -169,13 +182,10 @@ class _LoginScreenState extends State<LoginScreen> {
                 color: Colors.grey.shade500,
                 size: 20,
               ),
-              onPressed: () {
-                setState(() => _obscurePassword = !_obscurePassword);
-              },
+              onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
             ),
           ),
           const SizedBox(height: 24),
-          // Botón
           SizedBox(
             width: double.infinity,
             height: 46,
@@ -200,17 +210,11 @@ class _LoginScreenState extends State<LoginScreen> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.transparent,
                   shadowColor: Colors.transparent,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
                 child: const Text(
                   'Iniciar Sesión',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                  ),
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Colors.white),
                 ),
               ),
             ),
@@ -232,14 +236,7 @@ class _LoginScreenState extends State<LoginScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
-            color: Colors.grey.shade300,
-          ),
-        ),
+        Text(label, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Colors.grey.shade300)),
         const SizedBox(height: 6),
         TextField(
           controller: controller,
@@ -253,25 +250,171 @@ class _LoginScreenState extends State<LoginScreen> {
             suffixIcon: suffixIcon,
             filled: true,
             fillColor: const Color(0xFF1F2937),
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 14,
-            ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: Colors.grey.shade800),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: Colors.grey.shade800),
-            ),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.grey.shade800)),
+            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.grey.shade800)),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: const BorderSide(color: Color(0xFF6366F1), width: 2),
             ),
           ),
+          onSubmitted: (_) => _handleLogin(),
         ),
       ],
+    );
+  }
+}
+
+/* ═══════════════════════════════════════
+   DASHBOARD
+   ═══════════════════════════════════════ */
+class DashboardScreen extends StatelessWidget {
+  const DashboardScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 500),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                // Avatar
+                Container(
+                  width: 72,
+                  height: 72,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFF6366F1), Color(0xFF7C3AED)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF6366F1).withOpacity(0.3),
+                        blurRadius: 24,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: const Icon(Icons.person, color: Colors.white, size: 36),
+                ),
+                const SizedBox(height: 20),
+                const Text(
+                  'Bienvenido, Admin',
+                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: Colors.white),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Has iniciado sesión correctamente',
+                  style: TextStyle(fontSize: 14, color: Colors.grey.shade400),
+                ),
+                const SizedBox(height: 40),
+
+                // Tarjetas informativas
+                _DashboardCard(
+                  icon: Icons.dashboard_rounded,
+                  title: 'Panel de Control',
+                  subtitle: 'Accede a las estadísticas y métricas del sistema.',
+                ),
+                const SizedBox(height: 14),
+                _DashboardCard(
+                  icon: Icons.settings_rounded,
+                  title: 'Configuración',
+                  subtitle: 'Ajusta tus preferencias y parámetros de la cuenta.',
+                ),
+                const SizedBox(height: 14),
+                _DashboardCard(
+                  icon: Icons.people_rounded,
+                  title: 'Usuarios',
+                  subtitle: 'Gestiona los usuarios y permisos del sistema.',
+                ),
+
+                const SizedBox(height: 40),
+
+                // Botón cerrar sesión
+                SizedBox(
+                  width: double.infinity,
+                  height: 46,
+                  child: OutlinedButton.icon(
+                    onPressed: () => Navigator.pushReplacementNamed(context, '/login'),
+                    icon: const Icon(Icons.logout, size: 18),
+                    label: const Text('Cerrar Sesión'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.grey.shade400,
+                      side: BorderSide(color: Colors.grey.shade700),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DashboardCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+
+  const _DashboardCard({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: const Color(0xFF111827).withOpacity(0.8),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFF1F2937)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: const Color(0xFF6366F1).withOpacity(0.15),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, color: const Color(0xFF818CF8), size: 22),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
+                ),
+              ],
+            ),
+          ),
+          Icon(Icons.chevron_right, color: Colors.grey.shade600, size: 20),
+        ],
+      ),
     );
   }
 }
